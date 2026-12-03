@@ -337,11 +337,14 @@ def push_release(remote_name, branch, release_tag):
         for batch in _batches(failed_tags, TAG_PUSH_BATCH_SIZE):
             refs = [f"refs/tags/{tag}" for tag in batch]
             commands.append(f"git push {remote_name} {' '.join(refs)}")
+        message = f"The push of {len(failed_tags)} tags to {remote_name} failed."
         util.log(
-            f"\nThe push of {len(failed_tags)} tags to {remote_name} failed. "
-            "The release goes on without them. To push them later, run in a clone "
-            "of the repository:\n\n" + "\n".join(commands) + "\n"
+            f"\n{message} The release goes on without them. To push them later, run in a "
+            "clone of the repository:\n\n" + "\n".join(commands) + "\n"
         )
+        if os.environ.get("GITHUB_ACTIONS"):
+            # GitHub shows this line as a warning in the summary of the run
+            util.log(f"::warning title=Tags not pushed::{message} The log lists the commands.")
 
 
 def _batches(items, size):

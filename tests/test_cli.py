@@ -628,6 +628,20 @@ def test_populate_release_explains_failed_tag_push(
     assert f"git tag extra-1 {sha}" in result.output
 
 
+def test_populate_release_warns_about_failed_tag_push(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_EXTRA_TAGS_HOOK)
+    add_extra_tags(2)
+    os.environ["GITHUB_ACTIONS"] = "true"
+    os.environ["RH_RELEASE_URL"] = draft_release
+
+    result = runner(["populate-release"])
+
+    assert "::warning title=Tags not pushed::The push of 2 tags" in result.output
+
+
 def test_delete_release(npm_dist, runner, mock_github, git_prep, draft_release):
     # Publish the release
     # Mimic being on GitHub actions so we get the magic output
