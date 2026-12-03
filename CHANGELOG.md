@@ -2,6 +2,25 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 1.12.1
+
+([Full Changelog](https://github.com/jupyter-server/jupyter_releaser/compare/v2...f9fcbb6b40d30c35d83ae38525db9788cbb32487))
+
+### Bugs fixed
+
+- Fix failed releases when GitHub times out on a push of many tags [#773](https://github.com/jupyter-server/jupyter_releaser/pull/773) ([@krassowski](https://github.com/krassowski), [@brichet](https://github.com/brichet))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter-server/jupyter_releaser/graphs/contributors?from=2026-11-05&to=2026-12-03&type=c))
+
+@brichet ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Abrichet+updated%3A2026-11-05..2026-12-03&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Akrassowski+updated%3A2026-11-05..2026-12-03&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 1.12.0
 
 ([Full Changelog](https://github.com/jupyter-server/jupyter_releaser/compare/v2...29abd5be1778da7211136426c3d8183925ac2db6))
@@ -18,8 +37,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyter-server/jupyter_releaser/graphs/contributors?from=2026-10-29&to=2026-11-05&type=c))
 
 @claude ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Aclaude+updated%3A2026-10-29..2026-11-05&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Akrassowski+updated%3A2026-10-29..2026-11-05&type=Issues)) | @Yann-P ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3AYann-P+updated%3A2026-10-29..2026-11-05&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 1.11.3
 
