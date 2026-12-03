@@ -22,6 +22,9 @@ from pkginfo import SDist, Wheel
 
 from jupyter_releaser import changelog, npm, python, util
 
+# GitHub can answer a push of many refs with HTTP 500
+TAG_PUSH_BATCH_SIZE = 25
+
 
 def bump_version(version_spec, version_cmd, changelog_path, tag_format, package_name=None):
     """Bump the version and verify new version"""
@@ -251,6 +254,7 @@ def populate_release(
     """Populate release assets and push tags and commits"""
     branch = branch or util.get_branch()
     assets = assets or glob(f"{dist_dir}/*")
+    release_tag = tag_format.format(version=util.get_version())
 
     match = util.parse_release_url(release_url)
     owner, repo_name = match["owner"], match["repo"]
@@ -275,7 +279,7 @@ def populate_release(
     remote_name = util.get_remote_name(dry_run)
     remote_url = util.run(f"git config --get remote.{remote_name}.url")
     if not os.path.exists(remote_url):
-        util.run(f"git push {remote_name} HEAD:{branch} --follow-tags --tags")
+        push_release(remote_name, branch, release_tag)
 
     # Set the body of the release with the changelog contents.
     # Get the new release since the draft release might change urls.
@@ -294,6 +298,55 @@ def populate_release(
 
     # Set the GitHub action output
     util.actions_output("release_url", release.html_url)
+
+
+def push_release(remote_name, branch, release_tag):
+    """Push the release commit with its tag, then the other new tags in batches"""
+    previous_sha = util.run(f"git rev-parse {remote_name}/{branch}", quiet=True)
+    # Read the tags before the branch push moves the remote branch to HEAD
+    tags = util.run(f"git tag --merged HEAD --no-merged {remote_name}/{branch}", quiet=True)
+    tags = tags.splitlines()
+
+    refs = [f"HEAD:{branch}"]
+    if release_tag in tags:
+        tags.remove(release_tag)
+        refs.append(f"refs/tags/{release_tag}")
+    try:
+        util.retry(f"git push --atomic {remote_name} {' '.join(refs)}")
+    except CalledProcessError:
+        util.log(
+            f"\nThe push of {branch} to {remote_name} failed. It is atomic, so if {branch} "
+            f"on {remote_name} still points to {previous_sha}, nothing was pushed "
+            "and the release can be run again.\n"
+        )
+        raise
+
+    failed_tags = []
+    for batch in _batches(tags, TAG_PUSH_BATCH_SIZE):
+        refs = [f"refs/tags/{tag}" for tag in batch]
+        try:
+            util.retry(f"git push {remote_name} {' '.join(refs)}")
+        except CalledProcessError:
+            failed_tags.extend(batch)
+
+    if failed_tags:
+        commands = [f"git fetch {remote_name} {branch}"]
+        for tag in failed_tags:
+            sha = util.run(f"git rev-list -n 1 {tag}", quiet=True)
+            commands.append(f"git tag {tag} {sha}")
+        for batch in _batches(failed_tags, TAG_PUSH_BATCH_SIZE):
+            refs = [f"refs/tags/{tag}" for tag in batch]
+            commands.append(f"git push {remote_name} {' '.join(refs)}")
+        util.log(
+            f"\nThe push of {len(failed_tags)} tags to {remote_name} failed. "
+            "The release goes on without them. To push them later, run in a clone "
+            "of the repository:\n\n" + "\n".join(commands) + "\n"
+        )
+
+
+def _batches(items, size):
+    """Split a list into lists of at most the given size"""
+    return [items[start : start + size] for start in range(0, len(items), size)]
 
 
 def delete_release(auth, release_url, dry_run=False):
