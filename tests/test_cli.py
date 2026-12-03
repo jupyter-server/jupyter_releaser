@@ -28,6 +28,33 @@ NPM_TLOG_ERROR = (
     "npm error error creating tlog entry - (409) an equivalent entry already exists"
 )
 
+REJECT_ALL_HOOK = """#!/bin/sh
+echo "Internal Server Error" >&2
+exit 1
+"""
+
+REJECT_FIRST_PUSH_HOOK = """#!/bin/sh
+if [ ! -e rejected-once ]; then
+  touch rejected-once
+  echo "Internal Server Error" >&2
+  exit 1
+fi
+"""
+
+REJECT_MANY_REFS_HOOK = """#!/bin/sh
+if [ $(wc -l) -gt 25 ]; then
+  echo "Internal Server Error" >&2
+  exit 1
+fi
+"""
+
+REJECT_EXTRA_TAGS_HOOK = """#!/bin/sh
+if grep -q refs/tags/extra-; then
+  echo "Internal Server Error" >&2
+  exit 1
+fi
+"""
+
 
 def test_prep_git_simple(py_package, runner):
     """Standard local run with no env variables."""
@@ -514,6 +541,105 @@ def test_populate_release_final(npm_dist, runner, mock_github, git_prep, draft_r
     os.environ["GITHUB_ACTIONS"] = "true"
     os.environ["RH_RELEASE_URL"] = draft_release
     runner(["populate-release"])
+
+
+def push_through_hook(git_repo, remote, hook):
+    """Make populate-release push to a bare clone that runs the given pre-receive hook."""
+    run(f"git clone --bare --quiet {normalize_path(git_repo)} {normalize_path(remote)}")
+    hook_path = remote / "hooks" / "pre-receive"
+    hook_path.write_text(hook, encoding="utf-8")
+    hook_path.chmod(0o755)
+    # populate-release does not push when the remote URL is a local path
+    run(f"git remote set-url origin {remote.as_uri()}", cwd=util.CHECKOUT_NAME)
+
+
+def add_extra_tags(count):
+    for index in range(count):
+        run(f"git tag extra-{index}", cwd=util.CHECKOUT_NAME)
+
+
+def test_populate_release_pushes_tags_in_batches(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_MANY_REFS_HOOK)
+    add_extra_tags(30)
+    os.environ["RH_RELEASE_URL"] = draft_release
+
+    runner(["populate-release"])
+
+    assert run("git tag", cwd=remote) == run("git tag", cwd=util.CHECKOUT_NAME)
+
+
+def test_populate_release_retries_failed_push(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_FIRST_PUSH_HOOK)
+    os.environ["RH_RELEASE_URL"] = draft_release
+
+    runner(["populate-release"])
+
+    branch = run("git branch --show-current", cwd=util.CHECKOUT_NAME)
+    pushed = run(f"git rev-parse {branch}", cwd=remote)
+    assert pushed == run("git rev-parse HEAD", cwd=util.CHECKOUT_NAME)
+
+
+def test_populate_release_explains_failed_push(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release, capsys
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_ALL_HOOK)
+    os.environ["RH_RELEASE_URL"] = draft_release
+    branch = run("git branch --show-current", cwd=util.CHECKOUT_NAME)
+    previous_sha = run(f"git rev-parse {branch}", cwd=remote)
+
+    with pytest.raises(CalledProcessError):
+        runner(["populate-release"])
+
+    assert f"still points to {previous_sha}, nothing was pushed" in capsys.readouterr().out
+
+
+def test_populate_release_continues_after_failed_tag_push(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_EXTRA_TAGS_HOOK)
+    release_tags = run("git tag", cwd=util.CHECKOUT_NAME)
+    add_extra_tags(2)
+    os.environ["RH_RELEASE_URL"] = draft_release
+
+    runner(["populate-release"])
+
+    assert run("git tag", cwd=remote) == release_tags
+
+
+def test_populate_release_explains_failed_tag_push(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_EXTRA_TAGS_HOOK)
+    add_extra_tags(2)
+    os.environ["RH_RELEASE_URL"] = draft_release
+
+    result = runner(["populate-release"])
+
+    sha = run("git rev-parse HEAD", cwd=util.CHECKOUT_NAME)
+    assert f"git tag extra-1 {sha}" in result.output
+
+
+def test_populate_release_warns_about_failed_tag_push(
+    py_dist, git_repo, tmp_path_factory, runner, mock_github, draft_release
+):
+    remote = tmp_path_factory.mktemp("remote")
+    push_through_hook(git_repo, remote, REJECT_EXTRA_TAGS_HOOK)
+    add_extra_tags(2)
+    os.environ["GITHUB_ACTIONS"] = "true"
+    os.environ["RH_RELEASE_URL"] = draft_release
+
+    result = runner(["populate-release"])
+
+    assert "::warning title=Tags not pushed::The push of 2 tags" in result.output
 
 
 def test_delete_release(npm_dist, runner, mock_github, git_prep, draft_release):
