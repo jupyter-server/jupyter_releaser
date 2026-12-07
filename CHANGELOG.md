@@ -2,6 +2,25 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## 1.12.2
+
+([Full Changelog](https://github.com/jupyter-server/jupyter_releaser/compare/v2...30d7d07a075898c872e66c248b2f349dce1f662b))
+
+### Maintenance and upkeep improvements
+
+- Fix Python builds failing due to `pipx` 1.19.3 (drop `pipx`) [#775](https://github.com/jupyter-server/jupyter_releaser/pull/775) ([@krassowski](https://github.com/krassowski), [@brichet](https://github.com/brichet), [@jtpio](https://github.com/jtpio))
+
+### Contributors to this release
+
+The following people contributed discussions, new ideas, code and documentation contributions, and review.
+See [our definition of contributors](https://github-activity.readthedocs.io/en/latest/use/#how-does-this-tool-define-contributions-in-the-reports).
+
+([GitHub contributors page for this release](https://github.com/jupyter-server/jupyter_releaser/graphs/contributors?from=2026-12-03&to=2026-12-07&type=c))
+
+@brichet ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Abrichet+updated%3A2026-12-03..2026-12-07&type=Issues)) | @jtpio ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Ajtpio+updated%3A2026-12-03..2026-12-07&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Akrassowski+updated%3A2026-12-03..2026-12-07&type=Issues))
+
+<!-- <END NEW CHANGELOG ENTRY> -->
+
 ## 1.12.1
 
 ([Full Changelog](https://github.com/jupyter-server/jupyter_releaser/compare/v2...f9fcbb6b40d30c35d83ae38525db9788cbb32487))
@@ -18,8 +37,6 @@ See [our definition of contributors](https://github-activity.readthedocs.io/en/l
 ([GitHub contributors page for this release](https://github.com/jupyter-server/jupyter_releaser/graphs/contributors?from=2026-11-05&to=2026-12-03&type=c))
 
 @brichet ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Abrichet+updated%3A2026-11-05..2026-12-03&type=Issues)) | @krassowski ([activity](https://github.com/search?q=repo%3Ajupyter-server%2Fjupyter_releaser+involves%3Akrassowski+updated%3A2026-11-05..2026-12-03&type=Issues))
-
-<!-- <END NEW CHANGELOG ENTRY> -->
 
 ## 1.12.0
 
