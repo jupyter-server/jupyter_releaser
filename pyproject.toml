@@ -138,6 +138,7 @@ filterwarnings= [
   "module:Neither GITHUB_TOKEN nor GITHUB_JWT_TOKEN found:UserWarning",
   "module:datetime.datetime.utc:DeprecationWarning",
   "ignore:(?s).*Pyarrow will become a required dependency of pandas:DeprecationWarning",  # pandas pyarrow (pandas<3.0),
+  "ignore:Exception ignored while calling deallocator:pytest.PytestUnraisableExceptionWarning",
 ]
 
 [tool.coverage.report]
