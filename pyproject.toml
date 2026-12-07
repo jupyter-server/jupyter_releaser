@@ -23,10 +23,13 @@ urls = {Homepage = "https://jupyter.org"}
 requires-python = ">=3.10"
 dynamic = ["version"]
 dependencies = [
+    "build",
+    "check-wheel-contents",
     "click<8.2.0",
     "fastcore<2",
     "ghapi<=1.0.4",
     "github-activity>=1.1.1,<2",
+    "hatch",
     "importlib_resources",
     "jsonschema>=4.0.0",
     "mdformat",
@@ -36,10 +39,12 @@ dependencies = [
     "sigstore>=4.5,<5",
     "pypiserver==2.2.0; python_version < '3.13'",
     "pypiserver==2.3.2; python_version >= '3.13'",
-    "pipx",
     "requests",
     "requests_cache",
+    "tbump",
     "toml~=0.10",
+    "twine>=5.1",
+    "validate-pyproject[all]",
 ]
 
 [project.readme]

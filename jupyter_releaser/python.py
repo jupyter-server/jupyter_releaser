@@ -61,14 +61,14 @@ def build_dist(dist_dir, clean=True):
         for pkg in glob(f"{dest}/*.gz") + glob(f"{dest}/*.whl"):
             os.remove(pkg)
 
-    util.run(f"pipx run --spec build pyproject-build --outdir {dest} .", quiet=True, show_cwd=True)
+    util.run(f"python -m build --outdir {dest} .", quiet=True, show_cwd=True)
 
 
 def check_dist(
     dist_file,
     test_cmd="",
     python_imports=None,
-    check_cmd="pipx run twine check --strict {dist_file}",
+    check_cmd="python -m twine check --strict {dist_file}",
     extra_check_cmds=None,
     resource_paths=None,
 ):

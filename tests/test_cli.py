@@ -438,7 +438,7 @@ def test_check_python_inter_deps(py_multipackage_with_deps, runner, git_prep):
     # only build the two sub-packages (foo0 and foo1 which depends on foo0).
     for package in py_multipackage_with_deps[1:]:
         run(
-            f"pipx run --spec build pyproject-build . -o {dist_dir}",
+            f"python -m build . -o {dist_dir}",
             cwd=Path(util.CHECKOUT_NAME) / package["rel_path"],
         )
     runner(["check-python"])
@@ -499,7 +499,7 @@ def test_tag_release(py_package, runner, build_mock, git_prep):
     # Bump the version
     runner(["bump-version", "--version-spec", VERSION_SPEC])
     # Create the dist files
-    util.run("pipx run --spec build pyproject-build .", cwd=util.CHECKOUT_NAME)
+    util.run("python -m build .", cwd=util.CHECKOUT_NAME)
     # Tag the release
     runner(
         [
@@ -665,7 +665,7 @@ def test_extract_dist_py(py_package, runner, mocker, mock_github, tmp_path, git_
     changelog_entry = mock_changelog_entry(py_package, runner, mocker)
 
     # Create the dist files
-    run("pipx run --spec build pyproject-build .", cwd=util.CHECKOUT_NAME)
+    run("python -m build .", cwd=util.CHECKOUT_NAME)
 
     # Finalize the release
     runner(["tag-release"])
@@ -696,7 +696,7 @@ def test_extract_dist_multipy(py_multipackage, runner, mocker, mock_github, tmp_
     dist_dir = normalize_path(Path(util.CHECKOUT_NAME).resolve() / "dist")
     for package in py_multipackage:
         run(
-            f"pipx run --spec build pyproject-build . -o {dist_dir}",
+            f"python -m build . -o {dist_dir}",
             cwd=Path(util.CHECKOUT_NAME) / package["rel_path"],
         )
         files.extend(glob(dist_dir + "/*.*"))
@@ -739,7 +739,7 @@ def test_extract_dist_npm(npm_dist, runner, mocker, mock_github, tmp_path):
 def test_publish_assets_py(py_package, runner, mocker, git_prep, mock_github):
     # Create the dist files
     changelog_entry = mock_changelog_entry(py_package, runner, mocker)
-    run("pipx run --spec build pyproject-build .", cwd=util.CHECKOUT_NAME)
+    run("python -m build .", cwd=util.CHECKOUT_NAME)
 
     orig_run = util.run
     called = 0
@@ -769,7 +769,7 @@ def test_publish_assets_py(py_package, runner, mocker, git_prep, mock_github):
 def test_publish_assets_py_skip(py_package, runner, mocker, git_prep, mock_github):
     # Create the dist files
     changelog_entry = mock_changelog_entry(py_package, runner, mocker)
-    run("pipx run --spec build pyproject-build .", cwd=util.CHECKOUT_NAME)
+    run("python -m build .", cwd=util.CHECKOUT_NAME)
 
     orig_run = util.run
     called = 0
@@ -803,7 +803,7 @@ PY_SDIST = f"foo-{VERSION_SPEC}.tar.gz"
 def py_dist_dir(py_package, runner, mocker, git_prep, mock_github):
     """Build real Python dists and attach them to a draft release."""
     mock_changelog_entry(py_package, runner, mocker)
-    run("pipx run --spec build pyproject-build .", cwd=util.CHECKOUT_NAME)
+    run("python -m build .", cwd=util.CHECKOUT_NAME)
     dist_dir = py_package / util.CHECKOUT_NAME / "dist"
     release = create_draft_release(files=glob(f"{dist_dir}/*.*"))
     os.environ["RH_RELEASE_URL"] = release.html_url
@@ -835,8 +835,8 @@ def test_publish_assets_py_attestations(py_dist_dir, runner, mocker):
 
     assert signed == [PY_WHEEL, PY_SDIST]
     assert cmds == [
-        f"pipx run twine upload --attestations {PY_WHEEL} {PY_WHEEL}.publish.attestation",
-        f"pipx run twine upload --attestations {PY_SDIST} {PY_SDIST}.publish.attestation",
+        f"python -m twine upload --attestations {PY_WHEEL} {PY_WHEEL}.publish.attestation",
+        f"python -m twine upload --attestations {PY_SDIST} {PY_SDIST}.publish.attestation",
     ]
 
 
@@ -847,8 +847,8 @@ def test_publish_assets_py_no_attestations_with_api_token(py_dist_dir, runner, m
 
     assert signed == []
     assert cmds == [
-        f"pipx run twine upload {PY_WHEEL}",
-        f"pipx run twine upload {PY_SDIST}",
+        f"python -m twine upload {PY_WHEEL}",
+        f"python -m twine upload {PY_SDIST}",
     ]
 
 
@@ -860,8 +860,8 @@ def test_publish_assets_py_no_attestations_on_dry_run(py_dist_dir, runner, mocke
 
     assert signed == []
     assert cmds == [
-        f"pipx run twine upload --repository-url=http://0.0.0.0:8081 {PY_WHEEL}",
-        f"pipx run twine upload --repository-url=http://0.0.0.0:8081 {PY_SDIST}",
+        f"python -m twine upload --repository-url=http://0.0.0.0:8081 {PY_WHEEL}",
+        f"python -m twine upload --repository-url=http://0.0.0.0:8081 {PY_SDIST}",
     ]
 
 
@@ -883,7 +883,7 @@ def test_publish_assets_py_attestations_multipackage(
     dist_dir = normalize_path(Path(util.CHECKOUT_NAME).resolve() / "dist")
     for package in py_multipackage[1:]:
         run(
-            f"pipx run --spec build pyproject-build . -o {dist_dir}",
+            f"python -m build . -o {dist_dir}",
             cwd=Path(util.CHECKOUT_NAME) / package["rel_path"],
         )
     release = create_draft_release(files=glob(f"{dist_dir}/*.*"))
@@ -1092,7 +1092,7 @@ def test_config_file(py_package, runner, mocker, git_prep):
 
     def wrapped(cmd, **kwargs):
         nonlocal called
-        if cmd.startswith("pipx run --spec build pyproject-build --outdir foo"):
+        if cmd.startswith("python -m build --outdir foo"):
             called = True
             return ""
         return orig_run(cmd, **kwargs)
@@ -1113,7 +1113,7 @@ def test_config_file_env_override(py_package, runner, mocker, git_prep):
 
     def wrapped(cmd, **kwargs):
         nonlocal called
-        if cmd.startswith("pipx run --spec build pyproject-build --outdir bar"):
+        if cmd.startswith("python -m build --outdir bar"):
             called = True
             return ""
         return orig_run(cmd, **kwargs)
@@ -1135,7 +1135,7 @@ def test_config_file_cli_override(py_package, runner, mocker, git_prep):
 
     def wrapped(cmd, **kwargs):
         nonlocal called
-        if cmd.startswith("pipx run --spec build pyproject-build --outdir bar"):
+        if cmd.startswith("python -m build --outdir bar"):
             called = True
             return ""
         return orig_run(cmd, **kwargs)

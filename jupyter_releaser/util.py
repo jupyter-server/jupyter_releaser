@@ -42,7 +42,7 @@ JUPYTER_RELEASER_CONFIG = Path(".jupyter-releaser.toml")
 METADATA_JSON = Path("metadata.json")
 
 BUF_SIZE = 65536
-TBUMP_CMD = "pipx run tbump --non-interactive --only-patch"
+TBUMP_CMD = "python -m tbump --non-interactive --only-patch"
 
 CHECKOUT_NAME = ".jupyter_releaser_checkout"
 RELEASE_HTML_PATTERN = (
@@ -186,7 +186,7 @@ def get_version():
     # Build the wheel and extract the version.
     if PYPROJECT.exists():
         with tempfile.TemporaryDirectory() as tempdir:
-            run(f"pipx run --spec build pyproject-build --wheel --outdir {tempdir}")
+            run(f"python -m build --wheel --outdir {tempdir}")
             wheel_path = glob(f"{tempdir}/*.whl")[0]
             wheel = Wheel(wheel_path)
             return wheel.version
@@ -245,7 +245,7 @@ def create_release_commit(version, release_message=None, dist_dir="dist"):
 def _get_hatch_version_cmd():
     if shutil.which("hatch"):
         return "hatch version"
-    return "pipx run hatch version"
+    return "python -m hatch version"
 
 
 def bump_version(version_spec, *, changelog_path="", version_cmd=""):
