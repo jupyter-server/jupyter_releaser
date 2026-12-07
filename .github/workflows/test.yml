@@ -40,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.11", "3.15"]
     steps:
       - uses: actions/checkout@v4
       - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
@@ -162,10 +162,7 @@ jobs:
       - lint
       - check_local_actions
       - test_minimum_versions
-      # disabled until we can use pypiserver 2.3.x
-      # which supports Python 3.13, see
-      # https://github.com/pypiserver/pypiserver/issues/630
-      # - test_prereleases
+      - test_prereleases
       - generate_changelog
     runs-on: ubuntu-latest
     steps:
