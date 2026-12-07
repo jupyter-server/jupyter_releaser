@@ -43,7 +43,7 @@ dependencies = [
     "requests_cache",
     "tbump",
     "toml~=0.10",
-    "twine>=5.1",
+    "twine>=7",
     "validate-pyproject[all]",
 ]
 
