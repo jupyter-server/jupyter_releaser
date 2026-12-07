@@ -14,13 +14,12 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: BSD License",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
 ]
 urls = {Homepage = "https://jupyter.org"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dynamic = ["version"]
 dependencies = [
     "build",
@@ -137,7 +136,6 @@ filterwarnings= [
   "module:Neither GITHUB_TOKEN nor GITHUB_JWT_TOKEN found:UserWarning",
   "module:datetime.datetime.utc:DeprecationWarning",
   "ignore:(?s).*Pyarrow will become a required dependency of pandas:DeprecationWarning",  # pandas pyarrow (pandas<3.0),
-  "ignore:The opentelemetry._logs module is deprecated:DeprecationWarning",  # fastapi for Python 3.10
 ]
 
 [tool.coverage.report]
@@ -160,7 +158,7 @@ source = ["jupyter_releaser"]
 
 [tool.mypy]
 files = "jupyter_releaser"
-python_version = "3.10"
+python_version = "3.11"
 strict = true
 disable_error_code  = [ "no-untyped-call", "no-untyped-def"]
 enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
