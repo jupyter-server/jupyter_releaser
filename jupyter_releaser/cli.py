@@ -298,15 +298,15 @@ pydist_check_options: t.Any = [
     click.option(
         "--pydist-check-cmd",
         envvar="RH_PYDIST_CHECK_CMD",
-        default="pipx run twine check --strict {dist_file}",
+        default="python -m twine check --strict {dist_file}",
         help="The command to use to check a python distribution file",
     ),
     click.option(
         "--pydist-extra-check-cmds",
         envvar="RH_EXTRA_PYDIST_CHECK_CMDS",
         default=[
-            "pipx run 'validate-pyproject[all]' pyproject.toml",
-            "pipx run check-wheel-contents --config pyproject.toml {dist_dir}",
+            "python -m validate_pyproject pyproject.toml",
+            "python -m check_wheel_contents --config pyproject.toml {dist_dir}",
         ],
         multiple=True,
         help="Extra checks to run against the pydist file",
@@ -643,7 +643,7 @@ def extract_release(auth, dist_dir, dry_run, release_url):
     "--twine-cmd",
     help="The twine to run for Python release",
     envvar="TWINE_COMMAND",
-    default="pipx run twine upload",
+    default="python -m twine upload",
 )
 @click.option(
     "--npm-registry",

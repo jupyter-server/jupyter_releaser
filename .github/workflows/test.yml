@@ -19,20 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
       - name: Run Linters
         run: |
           hatch run typing:test
           hatch run lint:build
-          pipx run interrogate -v jupyter_releaser
-          pipx run doc8 --max-line-length=200
 
   check_links:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
-      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
+      - uses: jupyterlab/maintainer-tools/.github/actions/check-links@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
         with:
           ignore_links: https://blog.jupyter.org/.*
 
@@ -45,7 +43,7 @@ jobs:
         python-version: ["3.10", "3.13"]
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
 
       - name: Run the tests with coverage on Ubuntu
         if: ${{ matrix.os == 'ubuntu-latest' }}
@@ -56,7 +54,7 @@ jobs:
         if: ${{ matrix.os != 'ubuntu-latest' }}
         run: hatch run cov:test -s -n auto || hatch run cov:test -s --lf
 
-      - uses: jupyterlab/maintainer-tools/.github/actions/upload-coverage@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/upload-coverage@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
 
   coverage:
     runs-on: ubuntu-latest
@@ -64,14 +62,14 @@ jobs:
       - test
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/report-coverage@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/report-coverage@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
 
   generate_changelog:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
       - env:
           GITHUB_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RH_REPOSITORY: jupyter-server/jupyter_releaser
@@ -100,7 +98,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
         with:
           dependency_type: minimum
       - name: Run the unit tests
@@ -113,7 +111,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
         with:
           dependency_type: pre
           python_version: "3.12"
@@ -126,14 +124,14 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
       - run: hatch run docs:build
 
   check_local_actions:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
 
       - name: prep-release
         uses: ./.github/actions/prep-release

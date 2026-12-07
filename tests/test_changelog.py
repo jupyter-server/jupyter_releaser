@@ -3,6 +3,7 @@
 
 import os
 import subprocess
+import sys
 
 import pytest
 from ghapi.core import GhApi
@@ -67,7 +68,7 @@ def test_update_changelog_with_old_silent_entry(tmp_path, mock_py_package):
     # Update changelog for current version
     update_changelog(str(changelog), testutil.CHANGELOG_ENTRY, True)
     # Bump version
-    subprocess.check_call(["pipx", "run", "hatch", "version", "patch"], cwd=tmp_path)  # noqa: S603, S607
+    subprocess.check_call([sys.executable, "-m", "hatch", "version", "patch"], cwd=tmp_path)  # noqa: S603
     # Update changelog for the new version
     update_changelog(str(changelog), testutil.CHANGELOG_ENTRY)
 

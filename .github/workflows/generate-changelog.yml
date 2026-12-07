@@ -31,7 +31,7 @@ jobs:
         python-version: ["3.10"]
     steps:
       - uses: actions/checkout@v4
-      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@v1
+      - uses: jupyterlab/maintainer-tools/.github/actions/base-setup@e0531d17898ade9ef2ccaa4e3110695cf84ba2ac # main
       - name: Install Dependencies
         shell: bash
         run: |
