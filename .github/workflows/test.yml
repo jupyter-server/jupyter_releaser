@@ -24,7 +24,6 @@ jobs:
         run: |
           hatch run typing:test
           hatch run lint:build
-          pipx run interrogate -v jupyter_releaser
           pipx run doc8 --max-line-length=200
 
   check_links:

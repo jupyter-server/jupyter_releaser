@@ -193,9 +193,12 @@ extend-select = [
   "EXE",         # flake8-executable
   "PYI",         # flake8-pyi
   "S",           # flake8-bandit
+  "D1",          # pydocstyle missing docstrings
 ]
 ignore = [
   "PLR",    # Design related pylint codes
+  "D104",   # Missing docstring in public package
+  "D106",   # Missing docstring in public nested class
   "SIM105", # Use `contextlib.suppress(...)`
   "T201",   # `print` found
   "S101",   # Use of `assert` detected
@@ -216,18 +219,12 @@ unfixable = [
 # B007 Loop control variable `i` not used within the loop body.
 # N802 Function name `assertIn` should be lowercase
 # S105 Possible hardcoded password
-"tests/*" = ["B011", "F841", "C408", "E402", "T201", "B007", "N802", "S105", "S106", "ARG", "PTH", "PT004", "PT011"]
+"tests/*" = ["B011", "F841", "C408", "E402", "T201", "B007", "N802", "S105", "S106", "ARG", "PTH", "PT004", "PT011", "D1"]
 "jupyter_releaser/mock_github.py" = ["ARG"]
+"docs/source/conf.py" = ["D1"]
 
-[tool.interrogate]
-ignore-init-module=true
-ignore-private=true
-ignore-semiprivate=true
-ignore-property-decorators=true
-ignore-nested-functions=true
-ignore-nested-classes=true
-fail-under=100
-exclude = ["tests"]
+[tool.ruff.lint.pydocstyle]
+ignore-decorators = ["property"]
 
 [tool.repo-review]
 ignore = ["GH102"]
